@@ -1,1 +1,40 @@
+name: GitHub Actions Practice
 
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print welcome message
+        run: echo "Welcome to GitHub Actions"
+
+      - name: Check current directory
+        run: pwd
+
+      - name: List repository files
+        run: ls -la
+
+      - name: Check operating system
+        run: uname -a
+
+      - name: Check current user
+        run: whoami
+
+      - name: Print event name
+        run: echo "${{ github.event_name }}"
+
+      - name: Print branch name
+        run: echo "${{ github.ref_name }}"
+
+      - name: Workflow completed
+        run: echo "Workflow executed successfully"
