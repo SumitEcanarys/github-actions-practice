@@ -1,1 +1,81 @@
+name: Job Execution Practice
 
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+
+  # JOB 1 - LINT
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Linting started
+        run: echo "Starting code linting"
+
+      - name: Check code quality
+        run: echo "Code quality check completed"
+
+
+  # JOB 2 - UNIT TEST
+  unit-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Testing started
+        run: echo "Starting unit tests"
+
+      - name: Run unit tests
+        run: echo "All unit tests passed"
+
+
+  # JOB 3 - SECURITY SCAN
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Security scan started
+        run: echo "Starting security scan"
+
+      - name: Scan application
+        run: echo "No security issues detected"
+
+
+  # JOB 4 - BUILD
+  build:
+    needs: [lint, unit-test, security-scan]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Build started
+        run: echo "Building application"
+
+      - name: Build completed
+        run: echo "Application build successful"
+
+
+  # JOB 5 - INTEGRATION TEST
+  integration-test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Integration testing
+        run: echo "Integration testing completed"
+
+
+  # JOB 6 - DEPLOY
+  deploy:
+    needs: integration-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deployment started
+        run: echo "Starting deployment"
+
+      - name: Deployment completed
+        run: echo "Application deployed successfully"
