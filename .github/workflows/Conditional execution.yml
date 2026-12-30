@@ -1,0 +1,60 @@
+name: Conditional Execution Practice
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Build application
+        run: echo "Building application"
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run tests
+        run: echo "Running application tests"
+
+  security-scan:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run security scan
+        run: echo "Scanning application"
+
+  deploy:
+    needs: [test, security-scan]
+    if: success() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy application
+        run: echo "Deploying to production"
+
+  failure-notification:
+    needs: [build, test, security-scan, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send failure notification
+        run: echo "Pipeline failed!"
+
+  cleanup:
+    needs: [build, test, security-scan, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cleanup
+        run: echo "Cleaning temporary resources"
