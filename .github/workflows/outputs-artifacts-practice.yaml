@@ -1,0 +1,67 @@
+
+name: Outputs and Artifacts Practice
+
+on:
+  workflow_dispatch:
+
+jobs:
+
+  build:
+    name: Build Job
+    runs-on: ubuntu-latest
+
+    outputs:
+      app_version: ${{ steps.version.outputs.version }}
+
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate application version
+        id: version
+        run: |
+          VERSION="v1.0-${GITHUB_SHA::7}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Display version
+        run: |
+          echo "Generated version: ${{ steps.version.outputs.version }}"
+
+      - name: Create application artifact
+        run: |
+          mkdir -p build
+          echo "Hello from GitHub Actions" > build/webappgo.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-build
+          path: build/
+          retention-days: 7
+
+  deploy:
+    name: Deploy Job
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Display job output
+        run: |
+          echo "Application version:"
+          echo "${{ needs.build.outputs.app_version }}"
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+          path: downloaded/
+
+      - name: Verify downloaded artifact
+        run: |
+          echo "Downloaded files:"
+          ls -la downloaded/
+
+          echo "Artifact content:"
+          cat downloaded/webappgo.txt
