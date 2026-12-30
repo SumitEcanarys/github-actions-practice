@@ -1,0 +1,80 @@
+name: Deploy Go App to EKS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: us-east-1
+  EKS_CLUSTER_NAME: demo-cluster
+  NAMESPACE: default
+  HELM_RELEASE: webappgo
+  IMAGE_REPOSITORY: sumitdevops/webappgo
+
+jobs:
+  deploy:
+    name: Deploy to EKS
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    steps:
+
+      # Step 1: Checkout source code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Authenticate to AWS
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Step 3: Verify AWS identity
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      # Step 4: Configure EKS
+      - name: Configure EKS kubeconfig
+        run: |
+          aws eks update-kubeconfig \
+            --region "$AWS_REGION" \
+            --name "$EKS_CLUSTER_NAME"
+
+      # Step 5: Verify Kubernetes connection
+      - name: Verify Kubernetes cluster
+        run: kubectl get nodes
+
+      # Step 6: Setup Helm
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      # Step 7: Deploy application
+      - name: Deploy using Helm
+        run: |
+          helm upgrade --install "$HELM_RELEASE" \
+            ./helm/webappgo \
+            --namespace "$NAMESPACE" \
+            --create-namespace \
+            --set image.repository="$IMAGE_REPOSITORY" \
+            --set image.tag="${{ inputs.image_tag }}" \
+            --wait \
+            --timeout 5m
+
+      # Step 8: Verify deployment
+      - name: Verify rollout
+        run: |
+          kubectl rollout status \
+            deployment/webappgo \
+            --namespace "$NAMESPACE" \
+            --timeout=180s
+
+      # Step 9: Check application Pods
+      - name: Check Pods
+        run: |
+          kubectl get pods \
+            --namespace "$NAMESPACE"
