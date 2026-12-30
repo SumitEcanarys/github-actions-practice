@@ -1,0 +1,61 @@
+
+name: Steps Actions and Commands Practice
+
+on:
+  workflow_dispatch:
+
+jobs:
+  demonstrate-steps:
+    name: Demonstrate Workflow Steps
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Step 1: Checkout repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Display runner information
+      - name: Display runner information
+        run: |
+          echo "Runner OS: $RUNNER_OS"
+          echo "Current directory:"
+          pwd
+
+      # Step 3: Setup Go
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      # Step 4: Display Go version
+      - name: Check Go version
+        run: go version
+
+      # Step 5: Execute multiple commands
+      - name: Execute shell commands
+        shell: bash
+        run: |
+          echo "Starting practical"
+          echo "Application: webappgo"
+          echo "Checking files"
+          ls -la
+
+      # Step 6: Execute command in a directory
+      - name: Check repository directory
+        working-directory: .
+        run: |
+          echo "Working directory:"
+          pwd
+          echo "Files:"
+          ls
+
+      # Step 7: Demonstrate timeout
+      - name: Timeout demonstration
+        timeout-minutes: 1
+        run: echo "Timeout configuration verified"
+
+      # Step 8: Completion
+      - name: Finish practical
+        run: echo "All steps completed successfully"
