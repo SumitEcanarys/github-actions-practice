@@ -1,0 +1,118 @@
+name: Production Change Detection
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+
+  changes:
+    name: Detect Changed Components
+    runs-on: ubuntu-latest
+
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+      database: ${{ steps.filter.outputs.database }}
+      infrastructure: ${{ steps.filter.outputs.infrastructure }}
+      security: ${{ steps.filter.outputs.security }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect changes
+        uses: dorny/paths-filter@v4
+        id: filter
+
+        with:
+          base: ${{ github.ref }}
+
+          filters: |
+            frontend:
+              - 'frontend/**'
+              - 'shared/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.github/workflows/**'
+
+            backend:
+              - 'backend/**'
+              - 'shared/**'
+              - 'go.mod'
+              - 'go.sum'
+              - '.github/workflows/**'
+
+            database:
+              - 'database/**'
+              - '.github/workflows/**'
+
+            infrastructure:
+              - 'infrastructure/**'
+              - 'Dockerfile'
+              - '.github/workflows/**'
+
+            security:
+              - 'frontend/**'
+              - 'backend/**'
+              - 'database/**'
+              - 'shared/**'
+              - 'Dockerfile'
+              - 'go.mod'
+              - 'go.sum'
+              - 'package-lock.json'
+              - '.github/workflows/**'
+
+  frontend-build:
+    name: Frontend Build
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Build frontend
+        run: echo "Building frontend"
+
+  backend-build:
+    name: Backend Build
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Build backend
+        run: echo "Building backend"
+
+  database-validation:
+    name: Database Validation
+    needs: changes
+    if: needs.changes.outputs.database == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate migrations
+        run: echo "Validating database migrations"
+
+  infrastructure-validation:
+    name: Infrastructure Validation
+    needs: changes
+    if: needs.changes.outputs.infrastructure == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate Terraform
+        run: echo "Validating infrastructure"
+
+  security-scan:
+    name: Security Scan
+    needs: changes
+    if: needs.changes.outputs.security == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scan application
+        run: echo "Running security scan"
