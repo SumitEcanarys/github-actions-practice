@@ -1,0 +1,39 @@
+name: Secure Deployment Practice
+
+on:
+  workflow_dispatch:
+
+env:
+  APP_NAME: webappgo
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Display deployment information
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Region: $AWS_REGION"
+          echo "Repository: ${{ github.repository }}"
+
+      - name: Authenticate with Docker Hub
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+
+        run: |
+          echo "$DOCKER_PASSWORD" | docker login \
+            -u "$DOCKER_USERNAME" \
+            --password-stdin
+
+      - name: Deployment message
+        run: echo "Deployment preparation completed"
