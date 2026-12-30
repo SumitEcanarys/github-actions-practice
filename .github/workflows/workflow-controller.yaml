@@ -1,0 +1,52 @@
+name: Workflow Execution Controller
+
+on:
+  workflow_dispatch:
+    inputs:
+
+      practice:
+        description: Run Practice Workflow
+        type: boolean
+        default: false
+        required: false
+
+      job_execution:
+        description: Run Job Execution Workflow
+        type: boolean
+        default: false
+        required: false
+
+      matrix:
+        description: Run Matrix Practice Workflow
+        type: boolean
+        default: false
+        required: false
+
+jobs:
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate selection
+        run: |
+          if [[ "${{ inputs.practice }}" != "true" &&
+                "${{ inputs.job_execution }}" != "true" &&
+                "${{ inputs.matrix }}" != "true" ]]; then
+            echo "Select at least one workflow."
+            exit 1
+          fi
+
+  practice:
+    needs: validate
+    if: ${{ inputs.practice }}
+    uses: ./.github/workflows/practice.yaml
+
+  job-execution:
+    needs: validate
+    if: ${{ inputs.job_execution }}
+    uses: ./.github/workflows/job-execution.yaml
+
+  matrix:
+    needs: validate
+    if: ${{ inputs.matrix }}
+    uses: ./.github/workflows/matrix-practice.yaml
