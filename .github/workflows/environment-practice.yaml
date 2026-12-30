@@ -1,0 +1,58 @@
+
+name: Environment and Context Practice
+
+on:
+  workflow_dispatch:
+
+env:
+  APP_NAME: webappgo
+  APP_VERSION: "1.0"
+  AWS_REGION: us-east-1
+
+jobs:
+  build:
+    name: Build Environment
+    runs-on: ubuntu-latest
+
+    env:
+      JOB_TYPE: build
+
+    steps:
+      - name: Display workflow variables
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Version: $APP_VERSION"
+          echo "Region: $AWS_REGION"
+
+      - name: Display GitHub context
+        env:
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          EVENT: ${{ github.event_name }}
+          RUNNER_OS: ${{ runner.os }}
+        run: |
+          echo "Repository: $REPOSITORY"
+          echo "Actor: $ACTOR"
+          echo "Event: $EVENT"
+          echo "Runner: $RUNNER_OS"
+
+      - name: Display job-level variable
+        run: echo "Job type: $JOB_TYPE"
+
+      - name: Display step-level variable
+        env:
+          MESSAGE: "Learning GitHub Actions"
+        run: echo "$MESSAGE"
+
+  deploy:
+    name: Deployment Environment
+    runs-on: ubuntu-latest
+
+    env:
+      JOB_TYPE: deploy
+
+    steps:
+      - name: Display deployment information
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Job type: $JOB_TYPE"
