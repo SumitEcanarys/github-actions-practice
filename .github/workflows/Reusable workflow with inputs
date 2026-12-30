@@ -1,0 +1,25 @@
+name: Reusable Build
+
+on:
+  workflow_call:
+    inputs:
+      app_name:
+        description: Application name
+        required: true
+        type: string
+
+      python_version:
+        description: Python version
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display application
+        run: echo "Building ${{ inputs.app_name }}"
+
+      - name: Display Python version
+        run: echo "Python version ${{ inputs.python_version }}"
